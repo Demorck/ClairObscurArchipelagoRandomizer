@@ -39,9 +39,16 @@ luac.out
 *.x86_64
 *.hex
 
-# That's the UE project -> Exclude everything except for my mod
-Blueprints/*
-!Blueprints/Content
-Blueprints/Content/**
-!Blueprints/Content/Mods
-!Blueprints/Content/Mods/**
+# UE project: keep uproject, config and content, drop everything UE regenerates
+# COE33 stuff are stub, there is nothing copyrighted (like assets)
+Blueprints/Binaries/
+Blueprints/Build/
+Blueprints/DerivedDataCache/
+Blueprints/Intermediate/
+Blueprints/Saved/
+Blueprints/.vs/
+Blueprints/*.sln
+Blueprints/Config/DefaultEngine.ini
+Blueprints/Content/Developers/
+Blueprints/Content/Collections/
+Blueprints/Content/Localization/
