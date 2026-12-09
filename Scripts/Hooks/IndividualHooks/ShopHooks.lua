@@ -132,7 +132,9 @@ function ShopHooks:ChangeShopRowData(state)
             icon             = ClientBP:GetAPIcon(data["classification"])
         end
         
-        item_data.Item_Icon_95_4D742A7E46F761161F9173969C69F468 = icon
+        if icon ~= nil then
+            item_data.Item_Icon_95_4D742A7E46F761161F9173969C69F468 = icon
+        end
         item_data.Item_DisplayName_89_41C0C54E4A55598869C84CA3B5B5DECA = display_name
 
         item_data.HideInInventory_105_28F500C94EA8D5C6632F7E8E4A85586E = true
