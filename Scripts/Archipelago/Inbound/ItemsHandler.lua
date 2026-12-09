@@ -99,4 +99,11 @@ function ItemsHandler:GetItemData(itemId)
     }
 end
 
+---Forget items given since the last save the next sync will give them back (hopefully)
+function ItemsHandler:RollbackToLastSave()
+    self.queue = {}
+    Storage:Set("lastReceivedItemIndex", Storage:Get("lastSavedItemIndex"))
+    Storage:Update("ItemsHandler:RollbackToLastSave")
+end
+
 return ItemsHandler

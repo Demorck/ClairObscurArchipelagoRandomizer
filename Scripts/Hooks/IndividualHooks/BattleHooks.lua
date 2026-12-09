@@ -124,9 +124,14 @@ function BattleHooks:OnPartyWipe()
         if not Archipelago:IsInitialized() then return end
 
         local battleManager = ctx:get() ---@type UAC_jRPG_BattleManager_C
+        local team_is_dead = not battleManager:CanSendReserveTeam()
+
+        if team_is_dead then
+            RuntimeState.resync_after_reload = true
+        end
 
         -- Send death link if enabled and can't send reserve team
-        if Archipelago.death_link and not battleManager:CanSendReserveTeam() then
+        if Archipelago.death_link and team_is_dead then
             Archipelago:SendDeathLink("can't parry even a single attack")
         end
     end

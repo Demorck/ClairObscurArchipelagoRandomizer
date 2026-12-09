@@ -24,6 +24,18 @@ function Storage:Initialize()
     self.data.initialized = false
 end
 
+---Put every field back to its default value
+function Storage:Reset()
+    for fieldName, _ in pairs(self.schema.fields) do
+        if fieldName ~= "initialized" then
+            self.data[fieldName] = self.schema:GetDefaultValue(fieldName)
+        end
+    end
+
+    self:Update("Storage:Reset - New save")
+    self:Flush()
+end
+
 ---Validate a value against the schema
 ---@param key string Field name
 ---@param value any Value to validate

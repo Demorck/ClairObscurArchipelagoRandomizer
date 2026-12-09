@@ -1,3 +1,5 @@
+local ItemsHandler = require("Archipelago.Inbound.ItemsHandler")
+
 ---Save-related hooks
 ---@class SaveHooks
 local SaveHooks = {}
@@ -156,6 +158,10 @@ function SaveHooks:SetSpringMeadowsSpawnpointWhenNewSave()
         local spawnpoint = SpawnPointTag:get() ---@cast spawnpoint FGameplayTag
         spawnpoint.TagName = FName("Level.SpawnPoint.SpringMeadows.Entry")
         
+        Storage:Reset()
+        ItemsHandler.queue = {}
+        RuntimeState.resync_after_reload = false
+
         RuntimeState.needs_new_game_setup = true
         Logger:info("Starting a new save...")
     end

@@ -16,6 +16,10 @@ local RuntimeState = {
     ---True between "a new save was created" and "the setup has run"
     ---@type boolean
     needs_new_game_setup = false,
+
+    ---True after a party wipe until the game reloaded his save
+    ---@type boolean
+    resync_after_reload = false,
 }
 
 ---Run a UE call while marking it as coming from the mod
