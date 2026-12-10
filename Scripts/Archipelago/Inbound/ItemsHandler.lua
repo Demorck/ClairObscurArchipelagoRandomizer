@@ -56,7 +56,7 @@ end
 ---@param item NetworkItem The item to process
 ---@private
 function ItemsHandler:ProcessItem(item)
-    if not item.index or item.index <= Storage:Get("lastSavedItemIndex") then
+    if not item.index or item.index <= Storage:Get("lastReceivedItemIndex") then
         return false
     end
 

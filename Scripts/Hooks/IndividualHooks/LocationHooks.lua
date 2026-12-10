@@ -1,21 +1,6 @@
-local Inbound = require "Archipelago.Inbound.index"
-
 ---Location/level-related hooks
 ---@class LocationHooks
 local LocationHooks = {}
-
-local function ResyncAfterDeathIfNeeded()
-    if not RuntimeState.resync_after_reload then return end
-
-    RuntimeState.resync_after_reload = false
-    Logger:info("Map change after a wipe, rollback to last saved item index")
-    Inbound.ItemsHandler:RollbackToLastSave()
-
-    -- Wait for the map to load
-    ExecuteWithDelay(10000, function()
-        Archipelago.waitingForSync = true
-    end)
-end
 
 ---Register all location hooks
 ---@param hookManager HookManager
@@ -61,7 +46,6 @@ function LocationHooks:Register(hookManager)
     hookManager:Register("/Game/jRPGTemplate/Blueprints/Basics/FL_jRPG_CustomFunctionLibrary.FL_jRPG_CustomFunctionLibrary_C:ChangeMapByName",
          function (ctx, level_destination, spawn_point_tag, world_context)
             local level = level_destination:get():ToString()
-            ResyncAfterDeathIfNeeded()
 
             if level ~= "None" then
                 register_sastro(level)
@@ -82,7 +66,6 @@ function LocationHooks:Register(hookManager)
     hookManager:Register("/Game/jRPGTemplate/Blueprints/Basics/FL_jRPG_CustomFunctionLibrary.FL_jRPG_CustomFunctionLibrary_C:ChangeMapByAssetName",
          function (ctx, level_destination, spawn_point_tag, world_context)
             local level_asset = level_destination:get():ToString()
-            ResyncAfterDeathIfNeeded()
 
             local region = Regions.BY_LEVEL_ASSET[level_asset]
             if region == nil or region.name == nil then return end

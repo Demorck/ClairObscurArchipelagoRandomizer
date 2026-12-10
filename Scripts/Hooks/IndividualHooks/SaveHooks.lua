@@ -34,6 +34,12 @@ function SaveHooks:Register(hookManager)
         "Save - Set Spawn point in SM when New Save"
     )
 
+    hookManager:Register(
+        "/Game/Gameplay/Save/BP_SaveManager.BP_SaveManager_C:OnLoadOperationsDone",
+        self:OnSaveLoaded(),
+        "Save - Rollback items on save load"
+    )
+
     Logger:info("Save hooks registered")
 end
 
@@ -50,19 +56,23 @@ function SaveHooks:SaveGame(hookManager)
             return
         end
         
-        if not self.AddingButtonHook then
-            hookManager:Register(
-                "/Game/UI/Widgets/HUD_Exploration/WBP_SavePointMenu.WBP_SavePointMenu_C:UpdateUpgradeWeaponsButtonVisibility",
-                function (context)
-                    local a = context:get() ---@cast a UWBP_SavePointMenu_C
-                    if a == nil or not a:IsValid() then return end
-                    a.UpgradeWeaponsButton:SetVisibility(0)
-                    a.UpgradeTeamButton:SetVisibility(0)
-                    a.BackToWorldMapButton:SetVisibility(0)
-                end,
-                "Save - AddingButtonSavePoint"
-            )
-            self.AddingButtonHook = true
+        -- World map does not have this widget (and to avoid big errors in log for nothing)
+        if not self.AddingButtonHook and ClientBP:GetLevelName() ~= Regions.BY_NAME.WorldMap.asset then
+            local registered = Logger:safeCall(function()
+                return hookManager:Register(
+                    "/Game/UI/Widgets/HUD_Exploration/WBP_SavePointMenu.WBP_SavePointMenu_C:UpdateUpgradeWeaponsButtonVisibility",
+                    function (context)
+                        local a = context:get() ---@cast a UWBP_SavePointMenu_C
+                        if a == nil or not a:IsValid() then return end
+                        a.UpgradeWeaponsButton:SetVisibility(0)
+                        a.UpgradeTeamButton:SetVisibility(0)
+                        a.BackToWorldMapButton:SetVisibility(0)
+                    end,
+                    "Save - AddingButtonSavePoint"
+                )
+            end)
+
+            self.AddingButtonHook = registered == true
         end
 
         -- Build flags for PopTracker (not stored in Storage)
@@ -160,10 +170,19 @@ function SaveHooks:SetSpringMeadowsSpawnpointWhenNewSave()
         
         Storage:Reset()
         ItemsHandler.queue = {}
-        RuntimeState.resync_after_reload = false
 
         RuntimeState.needs_new_game_setup = true
         Logger:info("Starting a new save...")
+    end
+end
+
+function SaveHooks:OnSaveLoaded() 
+    return function()
+        if not Storage:Get("initialized") then return end
+
+        Logger:info("Save loaded, rollback to last saved item index")
+        ItemsHandler:RollbackToLastSave()
+        Archipelago.waitingForSync = true
     end
 end
 
